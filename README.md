@@ -16,6 +16,7 @@ Module Go untuk mengakses database Neon/PostgreSQL dalam mode **read-only**.
 - Panduan aplikasi web lengkap di `docs/web-app-guide.md`.
 - Package `discord` untuk mengirim pesan melalui Discord webhook.
 - Package `rtdb` untuk membaca dan mengirim data Firebase Realtime Database.
+- Package `firestore` untuk CRUD Google Cloud Firestore.
 
 ## Konfigurasi `.env`
 
@@ -134,6 +135,8 @@ Panduan package Discord tersedia di [`docs/discord-webhook.md`](./docs/discord-w
 
 Panduan package Firebase RTDB tersedia di [`docs/firebase-rtdb.md`](./docs/firebase-rtdb.md).
 
+Panduan package Firestore tersedia di [`docs/firestore.md`](./docs/firestore.md).
+
 ## Struktur
 
 ```text
@@ -142,6 +145,7 @@ Panduan package Firebase RTDB tersedia di [`docs/firebase-rtdb.md`](./docs/fireb
 ├── examples/webapp/         # boilerplate web app Go + HTML
 ├── discord/                 # package pengirim Discord webhook
 ├── rtdb/                    # package pembaca Firebase Realtime Database
+├── firestore/               # package CRUD Google Cloud Firestore
 ├── neon.go                  # package reusable neon
 ├── prompt.go                # generator prompt AI CRUD dari metadata schema
 ├── ddl.sql                  # penjelasan: tidak ada perubahan schema

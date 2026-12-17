@@ -28,6 +28,7 @@ neon.go                    # package neon; client dan operasi metadata/SQL
 prompt.go                  # generator prompt AI CRUD dari metadata schema
 discord/discord.go         # package pengirim Discord webhook
 rtdb/rtdb.go               # package pembaca Firebase Realtime Database
+firestore/firestore.go     # package CRUD Google Cloud Firestore
 cmd/neoninspect/main.go    # CLI untuk inspeksi database
 examples/webapp/main.go    # contoh web app Go dengan API HTTP
 examples/webapp/static/    # UI HTML sederhana untuk explorer dan SQL
@@ -48,6 +49,7 @@ README.md                  # dokumentasi pengguna
 8. Jangan mengarang schema atau nama tabel. Jika belum diketahui, gunakan operasi discovery yang tersedia.
 9. Jangan mencetak atau mengirim `DISCORD_WEBHOOK_URL` ke log, response API, prompt AI, atau repository.
 10. Jangan mencetak atau mengirim `FIREBASE_AUTH_TOKEN` ke log, response API, prompt AI, atau repository.
+11. Jangan mencetak atau mengirim `FIRESTORE_ACCESS_TOKEN` atau `FIRESTORE_API_KEY` ke log, response API, prompt AI, atau repository.
 
 ## Konfigurasi environment
 
@@ -106,6 +108,21 @@ err = client.Get(ctx, "users", &result)
 ```
 
 Package `rtdb` membaca `FIREBASE_DATABASE_URL` dan optional `FIREBASE_AUTH_TOKEN`. `Get`/`GetRaw` memakai REST API `GET`; `Set` memakai `PUT`; `Update` memakai `PATCH`; dan `Push` memakai `POST` lalu mengembalikan key baru. Path harus relatif terhadap root dan tidak boleh mengandung query string atau segment `.`/`..`. Package tidak menyediakan delete.
+
+## API package `firestore`
+
+```go
+client, err := firestore.NewFromEnv()
+if err != nil { return err }
+
+document, err := client.Create(ctx, "users", "user-001", map[string]any{"name": "Tanya"})
+documents, err := client.List(ctx, "users")
+document, err = client.Get(ctx, "users", "user-001")
+document, err = client.Update(ctx, "users", "user-001", map[string]any{"name": "Baru"}, nil)
+err = client.Delete(ctx, "users", "user-001")
+```
+
+Package `firestore` memakai Firestore REST API dan membaca `FIRESTORE_PROJECT_ID`, `FIRESTORE_ACCESS_TOKEN`, `FIRESTORE_DATABASE_ID`, serta `FIRESTORE_API_KEY` optional. `Create`, `Get`, `List`, `Update`, dan `Delete` adalah operasi CRUD. Gunakan access token backend dan permission minimum.
 
 `ListSchemas` menampilkan schema non-system dari `information_schema.schemata`. `ListTables` membaca tabel/view dari `information_schema.tables`; schema kosong dinormalisasi menjadi `public`.
 
@@ -205,5 +222,6 @@ Gunakan hasil prompt sebagai input AI, tetapi tetap verifikasi metadata dan atur
 - `github.com/joho/godotenv`: pemuatan `.env` pada CLI dan contoh project.
 - `discord` tidak menambah dependency eksternal; pengiriman webhook memakai `net/http` dan `encoding/json` dari standard library.
 - `rtdb` tidak menambah dependency eksternal; akses Firebase memakai `net/http` dan `encoding/json` dari standard library.
+- `firestore` tidak menambah dependency eksternal; akses Firestore memakai `net/http` dan `encoding/json` dari standard library.
 
 Jika dependency gagal diunduh, jangan menghapus dependency atau mengganti driver secara diam-diam; laporkan masalah jaringan/module proxy dan ulangi verifikasi saat tersedia.
