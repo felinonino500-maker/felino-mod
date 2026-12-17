@@ -1,6 +1,6 @@
 # felino-mod
 
-Module Go untuk mengakses database Neon/PostgreSQL dalam mode **read-only**.
+Module Go untuk akses Neon/PostgreSQL read-only serta integrasi Discord, Firebase RTDB, dan Firestore.
 
 ## Fitur
 
@@ -47,9 +47,87 @@ FIREBASE_DATABASE_URL=https://project-id-default-rtdb.asia-southeast1.firebaseda
 FIREBASE_AUTH_TOKEN=token-atau-id-token
 ```
 
+Untuk Firestore CRUD, gunakan access token backend:
+
+```env
+FIRESTORE_PROJECT_ID=my-firebase-project
+FIRESTORE_DATABASE_ID=(default)
+FIRESTORE_ACCESS_TOKEN=oauth2-access-token
+# FIRESTORE_API_KEY=optional-api-key
+```
+
+Credential bersifat rahasia. Jangan commit `.env`, token Firebase, token Firestore, atau URL Discord webhook.
+
+## Package yang tersedia
+
+### Package `neon`
+
+```go
+import neon "github.com/felinonino500-maker/felino-mod"
+```
+
+API utama:
+
+```text
+New
+ListSchemas
+ListTables
+QueryReadOnly
+GenerateCRUDPrompt
+```
+
+### Package `discord`
+
+```go
+import "github.com/felinonino500-maker/felino-mod/discord"
+
+client, err := discord.NewFromEnv()
+err = client.SendMessage(ctx, "Pesan dari aplikasi Go")
+```
+
+### Package `rtdb`
+
+```go
+import "github.com/felinonino500-maker/felino-mod/rtdb"
+
+client, err := rtdb.NewFromEnv()
+err = client.Get(ctx, "users/user-001", &user)
+err = client.Set(ctx, "users/user-001", data)
+err = client.Update(ctx, "users/user-001", data, nil)
+key, err := client.Push(ctx, "events", data)
+```
+
+### Package `firestore`
+
+```go
+import "github.com/felinonino500-maker/felino-mod/firestore"
+
+client, err := firestore.NewFromEnv()
+document, err := client.Create(ctx, "users", "user-001", data)
+document, err = client.Get(ctx, "users", "user-001")
+documents, err := client.List(ctx, "users")
+document, err = client.Update(ctx, "users", "user-001", data, nil)
+err = client.Delete(ctx, "users", "user-001")
+```
+
+Dokumentasi detail:
+
+- [`docs/web-app-guide.md`](./docs/web-app-guide.md)
+- [`docs/discord-webhook.md`](./docs/discord-webhook.md)
+- [`docs/firebase-rtdb.md`](./docs/firebase-rtdb.md)
+- [`docs/firestore.md`](./docs/firestore.md)
+
 ## Instalasi dependency
 
 ```bash
+go mod tidy
+```
+
+Untuk memakai module ini dari project lain:
+
+```bash
+go get github.com/felinonino500-maker/felino-mod@master
+go get github.com/joho/godotenv
 go mod tidy
 ```
 
