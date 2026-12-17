@@ -1,0 +1,2 @@
+-- Modul neoninspect bersifat read-only dan tidak membuat atau mengubah schema.
+-- Query metadata berada di package neon pada neon.go.
