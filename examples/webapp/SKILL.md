@@ -1,0 +1,124 @@
+---
+name: felino-mod-webapp
+description: Panduan AI untuk mengembangkan contoh web app Go di examples/webapp yang memakai package felino-mod untuk akses Neon/PostgreSQL read-only. Gunakan saat mengubah server HTTP, UI, endpoint API, atau konfigurasi web app ini.
+---
+
+# felino-mod web app
+
+## Tujuan
+
+`examples/webapp` adalah boilerplate web app Go untuk inspeksi Neon/PostgreSQL secara read-only. Contoh ini memakai package root repository:
+
+```go
+import neon "github.com/felinonino500-maker/felino-mod"
+```
+
+Boilerplate ini adalah starter development, bukan konfigurasi production.
+
+## Struktur
+
+```text
+examples/webapp/
+├── main.go              # server HTTP, wiring client Neon, dan endpoint API
+├── static/index.html    # UI browser yang di-embed dengan go:embed
+├── .env.example         # template environment tanpa secret
+├── .env                 # lokal saja; jangan commit
+├── README.md
+└── SKILL.md
+```
+
+## Konfigurasi
+
+Server memuat `.env` dari working directory saat dijalankan. Connection string dibaca dengan urutan:
+
+```text
+NEON_DATABASE_URL
+DATABASE_URL
+```
+
+Port memakai `PORT`, default `8080`.
+
+Jalankan dari root repository agar path command dan module konsisten:
+
+```bash
+cp examples/webapp/.env.example examples/webapp/.env
+go run ./examples/webapp
+```
+
+Buka `http://localhost:8080`.
+
+## Endpoint API
+
+Pertahankan kontrak berikut kecuali ada alasan kompatibilitas yang jelas:
+
+```text
+GET /api/health
+GET /api/schemas
+GET /api/tables?schema=public
+GET /api/query?sql=select%20current_database()
+```
+
+Response schema/tabel memakai bentuk:
+
+```json
+{"data": []}
+```
+
+Response query memakai bentuk:
+
+```json
+{"columns": ["column_name"], "rows": [["value"]]}
+```
+
+Error memakai bentuk:
+
+```json
+{"error": "message"}
+```
+
+Endpoint `/api/tables` harus default ke schema `public` jika parameter `schema` kosong. Endpoint `/api/query` harus selalu memanggil `Client.QueryReadOnly` dan tidak boleh menjalankan SQL lewat driver secara langsung.
+
+## Aturan read-only dan keamanan
+
+1. Jangan menambahkan endpoint mutasi seperti create, update, delete, migration, atau arbitrary write SQL.
+2. Pertahankan penggunaan `neon.New`, `ListSchemas`, `ListTables`, dan `QueryReadOnly`.
+3. Jangan menaruh connection string, password, token, atau secret di HTML, JavaScript, response API, atau log.
+4. Jangan commit `.env`; hanya commit `.env.example` dengan placeholder.
+5. Jangan menganggap UI sebagai boundary keamanan. Validasi dan read-only enforcement harus tetap dilakukan di server/package.
+6. Sebelum deployment publik, tambahkan autentikasi, authorization, rate limit, request size limit, CORS policy yang spesifik, CSRF strategy bila diperlukan, dan audit logging tanpa secret.
+7. Hindari menampilkan error database mentah ke pengguna production jika dapat membocorkan schema, host, atau credential.
+8. Query SQL dari browser harus diperlakukan sebagai fitur development/admin. Untuk deployment publik, batasi ke query terdaftar atau role pengguna yang sesuai.
+
+## Aturan frontend
+
+- Pertahankan UI tanpa framework untuk boilerplate sederhana kecuali ada permintaan eksplisit.
+- Gunakan `textContent` atau escaping sebelum menampilkan data dari database; jangan memasukkan nilai database mentah ke `innerHTML`.
+- Pertahankan state loading, error, dan empty state.
+- Gunakan `encodeURIComponent` untuk parameter `schema` dan `sql` pada fetch.
+- Jika UI berkembang besar, pisahkan asset dengan jelas dan dokumentasikan perubahan build tool.
+
+## Workflow perubahan
+
+1. Baca `main.go`, `static/index.html`, `README.md`, dan package root `neon.go` sebelum mengubah behavior.
+2. Pertahankan `//go:embed static/index.html` atau perbarui mekanisme asset secara eksplisit jika menambah banyak asset.
+3. Gunakan context timeout untuk request database.
+4. Format dan validasi:
+
+```bash
+gofmt -w examples/webapp/main.go
+git diff --check
+go test ./...
+go vet ./...
+```
+
+5. Jalankan manual bila environment Neon tersedia:
+
+```bash
+go run ./examples/webapp
+curl -fsS http://localhost:8080/api/health
+curl -fsS http://localhost:8080/api/schemas
+curl -fsS 'http://localhost:8080/api/tables?schema=public'
+```
+
+6. Perbarui `examples/webapp/README.md` jika endpoint, environment, atau cara menjalankan berubah.
+7. Gunakan Conventional Commit dan push ke branch `master` setelah perubahan diverifikasi.
