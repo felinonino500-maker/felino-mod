@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Felino Neon Inspector</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, system-ui, sans-serif; }
+    body { margin: 0; background: #f4f7fb; color: #172033; }
+    main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 56px; }
+    h1 { margin-bottom: 6px; }
+    .muted { color: #667085; }
+    .grid { display: grid; grid-template-columns: 280px 1fr; gap: 20px; margin-top: 24px; }
+    .card { background: white; border: 1px solid #e4e7ec; border-radius: 14px; padding: 18px; box-shadow: 0 4px 16px #1018280d; }
+    label { display: block; font-weight: 650; margin: 12px 0 6px; }
+    select, textarea, button { width: 100%; box-sizing: border-box; border: 1px solid #d0d5dd; border-radius: 8px; padding: 10px 12px; font: inherit; }
+    textarea { min-height: 150px; resize: vertical; font-family: ui-monospace, monospace; }
+    button { margin-top: 10px; background: #175cd3; color: white; border: 0; cursor: pointer; font-weight: 650; }
+    button:hover { background: #1554b8; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+    th, td { text-align: left; padding: 9px; border-bottom: 1px solid #eaecf0; }
+    th { background: #f9fafb; }
+    pre { white-space: pre-wrap; overflow: auto; background: #101828; color: #e6edf3; padding: 14px; border-radius: 8px; }
+    .status { min-height: 22px; margin-top: 10px; color: #667085; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Felino Neon Inspector</h1>
+  <p class="muted">Boilerplate web app untuk inspeksi Neon/PostgreSQL secara read-only.</p>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Database explorer</h2>
+      <label for="schema">Schema</label>
+      <select id="schema"></select>
+      <button id="loadTables">Muat tabel</button>
+      <div id="tableStatus" class="status"></div>
+      <div id="tables"></div>
+    </section>
+
+    <section class="card">
+      <h2>SQL read-only</h2>
+      <p class="muted">Gunakan SELECT, WITH, EXPLAIN, SHOW, atau VALUES.</p>
+      <textarea id="sql">select current_database(), current_schema()</textarea>
+      <button id="runQuery">Jalankan query</button>
+      <div id="queryStatus" class="status"></div>
+      <div id="result"></div>
+    </section>
+  </div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  async function getJSON(url) {
+    const response = await fetch(url);
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || 'Request gagal');
+    return payload;
+  }
+
+  function renderTable(items) {
+    if (!items.length) return '<p class="muted">Tidak ada tabel atau view.</p>';
+    return `<table><thead><tr><th>Nama</th><th>Jenis</th></tr></thead><tbody>${items.map(item => `<tr><td>${escapeHTML(item.name)}</td><td>${escapeHTML(item.kind)}</td></tr>`).join('')}</tbody></table>`;
+  }
+
+  function renderResult(columns, rows) {
+    if (!columns.length) return '<p class="muted">Query tidak mengembalikan kolom.</p>';
+    return `<table><thead><tr>${columns.map(column => `<th>${escapeHTML(column)}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(value => `<td>${escapeHTML(value)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+
+  async function loadSchemas() {
+    const payload = await getJSON('/api/schemas');
+    $('schema').innerHTML = payload.data.map(item => `<option value="${escapeHTML(item.name)}">${escapeHTML(item.name)}</option>`).join('');
+    $('schema').value = payload.data.some(item => item.name === 'public') ? 'public' : (payload.data[0]?.name || '');
+    await loadTables();
+  }
+
+  async function loadTables() {
+    $('tableStatus').textContent = 'Memuat...';
+    try {
+      const schema = encodeURIComponent($('schema').value || 'public');
+      const payload = await getJSON(`/api/tables?schema=${schema}`);
+      $('tables').innerHTML = renderTable(payload.data);
+      $('tableStatus').textContent = `${payload.data.length} tabel/view`;
+    } catch (error) { $('tableStatus').textContent = error.message; }
+  }
+
+  async function runQuery() {
+    $('queryStatus').textContent = 'Menjalankan...';
+    try {
+      const sql = encodeURIComponent($('sql').value);
+      const payload = await getJSON(`/api/query?sql=${sql}`);
+      $('result').innerHTML = renderResult(payload.columns, payload.rows);
+      $('queryStatus').textContent = `${payload.rows.length} baris`;
+    } catch (error) { $('queryStatus').textContent = error.message; }
+  }
+
+  $('schema').addEventListener('change', loadTables);
+  $('loadTables').addEventListener('click', loadTables);
+  $('runQuery').addEventListener('click', runQuery);
+  loadSchemas().catch(error => $('tableStatus').textContent = error.message);
+</script>
+</body>
+</html>

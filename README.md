@@ -11,6 +11,7 @@ Module Go untuk mengakses database Neon/PostgreSQL dalam mode **read-only**.
 - Menjalankan satu statement SQL read-only.
 - PostgreSQL read-only transaction sebagai perlindungan database.
 - Output JSON untuk kebutuhan scripting.
+- Boilerplate web app Go di `examples/webapp`.
 
 ## Konfigurasi `.env`
 
@@ -76,11 +77,32 @@ go run ./cmd/neoninspect --env ./config/.env tables
 
 SQL hanya menerima statement `SELECT`, `WITH`, `EXPLAIN`, `SHOW`, atau `VALUES`, tanpa tanda titik koma. PostgreSQL juga menjalankan query dalam transaksi `READ ONLY`.
 
+## Boilerplate web app
+
+Contoh web app tersedia di [`examples/webapp`](./examples/webapp). Jalankan dari root repository:
+
+```bash
+cp examples/webapp/.env.example examples/webapp/.env
+# Isi NEON_DATABASE_URL di examples/webapp/.env
+
+go run ./examples/webapp
+```
+
+Buka `http://localhost:8080`. Web app menyediakan explorer schema/tabel dan editor SQL read-only melalui endpoint:
+
+```text
+GET /api/health
+GET /api/schemas
+GET /api/tables?schema=public
+GET /api/query?sql=select%20current_database()
+```
+
 ## Struktur
 
 ```text
 .
 ├── cmd/neoninspect/main.go  # CLI
+├── examples/webapp/         # boilerplate web app Go + HTML
 ├── neon.go                  # package reusable neon
 ├── ddl.sql                  # penjelasan: tidak ada perubahan schema
 ├── .env.example
@@ -96,7 +118,7 @@ go test ./...
 go vet ./...
 ```
 
-Module path:
+## Module path
 
 ```text
 github.com/felinonino500-maker/felino-mod

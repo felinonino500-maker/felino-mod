@@ -26,6 +26,8 @@ https://github.com/felinonino500-maker/felino-mod
 ```text
 neon.go                    # package neon; client dan operasi metadata/SQL
 cmd/neoninspect/main.go    # CLI untuk inspeksi database
+examples/webapp/main.go    # contoh web app Go dengan API HTTP
+examples/webapp/static/    # UI HTML sederhana untuk explorer dan SQL
 .env.example               # contoh konfigurasi, tidak berisi credential asli
 ddl.sql                    # penanda bahwa module tidak mengubah schema
 README.md                  # dokumentasi pengguna
@@ -120,6 +122,27 @@ Custom environment file:
 ```bash
 go run ./cmd/neoninspect --env ./config/.env tables
 ```
+
+## Boilerplate web app
+
+`examples/webapp` adalah contoh server Go HTTP yang memakai package `neon`.
+Server meng-embed `static/index.html` dan menyediakan:
+
+```text
+GET /api/health
+GET /api/schemas
+GET /api/tables?schema=public
+GET /api/query?sql=select%20current_database()
+```
+
+Jalankan dari root repository:
+
+```bash
+cp examples/webapp/.env.example examples/webapp/.env
+go run ./examples/webapp
+```
+
+Port default adalah `8080` dan dapat diubah dengan `PORT`. UI harus tetap dianggap sebagai contoh awal; sebelum deployment publik, tambahkan autentikasi, rate limit, pembatasan query, logging yang aman, dan pengaturan CORS sesuai kebutuhan.
 
 ## Workflow perubahan kode
 
