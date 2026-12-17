@@ -15,6 +15,7 @@ Module Go untuk mengakses database Neon/PostgreSQL dalam mode **read-only**.
 - Boilerplate web app Go di `examples/webapp`.
 - Panduan aplikasi web lengkap di `docs/web-app-guide.md`.
 - Package `discord` untuk mengirim pesan melalui Discord webhook.
+- Package `rtdb` untuk membaca data Firebase Realtime Database.
 
 ## Konfigurasi `.env`
 
@@ -36,6 +37,13 @@ Untuk Discord webhook, gunakan variable berikut:
 
 ```env
 DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/WEBHOOK_ID/WEBHOOK_TOKEN
+```
+
+Untuk Firebase Realtime Database, gunakan:
+
+```env
+FIREBASE_DATABASE_URL=https://project-id-default-rtdb.asia-southeast1.firebasedatabase.app
+FIREBASE_AUTH_TOKEN=token-atau-id-token
 ```
 
 ## Instalasi dependency
@@ -124,6 +132,8 @@ GET /api/query?sql=select%20current_database()
 
 Panduan package Discord tersedia di [`docs/discord-webhook.md`](./docs/discord-webhook.md).
 
+Panduan package Firebase RTDB tersedia di [`docs/firebase-rtdb.md`](./docs/firebase-rtdb.md).
+
 ## Struktur
 
 ```text
@@ -131,6 +141,7 @@ Panduan package Discord tersedia di [`docs/discord-webhook.md`](./docs/discord-w
 ├── cmd/neoninspect/main.go  # CLI
 ├── examples/webapp/         # boilerplate web app Go + HTML
 ├── discord/                 # package pengirim Discord webhook
+├── rtdb/                    # package pembaca Firebase Realtime Database
 ├── neon.go                  # package reusable neon
 ├── prompt.go                # generator prompt AI CRUD dari metadata schema
 ├── ddl.sql                  # penjelasan: tidak ada perubahan schema
