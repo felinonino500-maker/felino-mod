@@ -25,6 +25,7 @@ https://github.com/felinonino500-maker/felino-mod
 
 ```text
 neon.go                    # package neon; client dan operasi metadata/SQL
+prompt.go                  # generator prompt AI CRUD dari metadata schema
 cmd/neoninspect/main.go    # CLI untuk inspeksi database
 examples/webapp/main.go    # contoh web app Go dengan API HTTP
 examples/webapp/static/    # UI HTML sederhana untuk explorer dan SQL
@@ -70,6 +71,7 @@ defer client.Close()
 schemas, err := client.ListSchemas(ctx)
 tables, err := client.ListTables(ctx, "public")
 columns, rows, err := client.QueryReadOnly(ctx, "select current_database()")
+crudPrompt, err := client.GenerateCRUDPrompt(ctx, "public")
 ```
 
 Tipe hasil:
@@ -77,6 +79,7 @@ Tipe hasil:
 - `Schema{Name string}`
 - `Table{Schema string, Name string, Kind string}`
 - `QueryReadOnly` mengembalikan `[]string` kolom dan `[][]any` baris.
+- `GenerateCRUDPrompt(ctx, schema)` mengembalikan `CRUDPrompt{Schema, Prompt}` berdasarkan tabel, kolom, primary key, dan semua foreign key; schema kosong memakai `public`.
 
 `ListSchemas` menampilkan schema non-system dari `information_schema.schemata`. `ListTables` membaca tabel/view dari `information_schema.tables`; schema kosong dinormalisasi menjadi `public`.
 
@@ -107,6 +110,8 @@ go run ./cmd/neoninspect schemas
 go run ./cmd/neoninspect tables
 go run ./cmd/neoninspect tables --schema app
 go run ./cmd/neoninspect query --sql "select current_database()"
+go run ./cmd/neoninspect prompt
+go run ./cmd/neoninspect prompt --schema app
 ```
 
 Output JSON:
@@ -161,6 +166,12 @@ git diff --check
 5. Perbarui README bila command atau environment berubah.
 6. Perbarui `ddl.sql` bila desain schema berubah; default module ini tidak memiliki migration dan tidak menulis schema.
 7. Commit perubahan dengan pesan Conventional Commit dan push ke branch `master`.
+
+## Generator prompt CRUD
+
+`GenerateCRUDPrompt` hanya membaca metadata. Prompt mencantumkan nama tabel, jenis tabel/view, semua kolom beserta tipe/nullability/default, primary key, serta seluruh foreign key. Relasi foreign key dibaca dari `pg_catalog` agar foreign key komposit mempertahankan pasangan kolom yang benar.
+
+Gunakan hasil prompt sebagai input AI, tetapi tetap verifikasi metadata dan aturan bisnis sebelum membuat kode CRUD. Generator tidak menulis migration dan tidak mengubah database.
 
 ## Dependency utama
 

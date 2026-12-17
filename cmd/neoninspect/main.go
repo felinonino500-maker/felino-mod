@@ -91,6 +91,22 @@ func run() error {
 			return err
 		}
 		return printResult(*jsonOutput, map[string]any{"columns": columns, "rows": rows})
+	case "prompt":
+		fs := flag.NewFlagSet("prompt", flag.ContinueOnError)
+		fs.SetOutput(os.Stderr)
+		schema := fs.String("schema", "public", "nama schema, default: public")
+		if err := fs.Parse(args[1:]); err != nil {
+			return err
+		}
+		result, err := client.GenerateCRUDPrompt(ctx, *schema)
+		if err != nil {
+			return err
+		}
+		if *jsonOutput {
+			return printResult(true, result)
+		}
+		fmt.Println(result.Prompt)
+		return nil
 	default:
 		printUsage()
 		return fmt.Errorf("command tidak dikenal: %s", args[0])
@@ -117,6 +133,7 @@ func printUsage() {
   go run ./cmd/neoninspect [global options] schemas
   go run ./cmd/neoninspect [global options] tables [--schema public]
   go run ./cmd/neoninspect [global options] query --sql "select ..."
+  go run ./cmd/neoninspect [global options] prompt [--schema public]
 
 Global options:
   --env .env     file environment, default .env

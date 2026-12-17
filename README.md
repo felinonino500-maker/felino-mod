@@ -9,6 +9,7 @@ Module Go untuk mengakses database Neon/PostgreSQL dalam mode **read-only**.
 - Menampilkan daftar tabel dan view per schema.
 - Default schema untuk daftar tabel adalah `public`.
 - Menjalankan satu statement SQL read-only.
+- Menghasilkan prompt AI untuk rancangan CRUD berdasarkan tabel dan semua relasi foreign key.
 - PostgreSQL read-only transaction sebagai perlindungan database.
 - Output JSON untuk kebutuhan scripting.
 - Boilerplate web app Go di `examples/webapp`.
@@ -61,6 +62,20 @@ Menjalankan SQL read-only:
 go run ./cmd/neoninspect query --sql "select id, name from public.users limit 10"
 ```
 
+Menghasilkan prompt AI untuk CRUD berdasarkan schema `public`:
+
+```bash
+go run ./cmd/neoninspect prompt
+```
+
+Menghasilkan prompt dari schema lain:
+
+```bash
+go run ./cmd/neoninspect prompt --schema app
+```
+
+Command `prompt` membaca nama tabel, seluruh kolom, primary key, dan semua foreign key termasuk foreign key komposit. Hasilnya adalah prompt teks yang dapat langsung disalin ke AI untuk merancang domain, repository, service, handler, endpoint, payload, validasi, transaksi, dan test.
+
 Output JSON:
 
 ```bash
@@ -104,6 +119,7 @@ GET /api/query?sql=select%20current_database()
 ├── cmd/neoninspect/main.go  # CLI
 ├── examples/webapp/         # boilerplate web app Go + HTML
 ├── neon.go                  # package reusable neon
+├── prompt.go                # generator prompt AI CRUD dari metadata schema
 ├── ddl.sql                  # penjelasan: tidak ada perubahan schema
 ├── .env.example
 ├── go.mod
