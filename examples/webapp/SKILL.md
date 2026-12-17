@@ -78,10 +78,24 @@ Error memakai bentuk:
 
 Endpoint `/api/tables` harus default ke schema `public` jika parameter `schema` kosong. Endpoint `/api/query` harus selalu memanggil `Client.QueryReadOnly` dan tidak boleh menjalankan SQL lewat driver secara langsung.
 
+## Generator prompt CRUD
+
+Package root kini menyediakan:
+
+```go
+result, err := client.GenerateCRUDPrompt(ctx, "public")
+```
+
+Method tersebut membaca tabel, seluruh kolom, primary key, dan semua foreign key dari schema. Schema kosong memakai `public`; foreign key komposit dibaca dengan pasangan kolom yang benar. Hasilnya adalah `CRUDPrompt{Schema, Prompt}` untuk diberikan ke AI sebagai dasar rancangan CRUD.
+
+Web app saat ini **belum** mengekspos generator prompt sebagai endpoint. Jangan mengklaim endpoint prompt sudah tersedia dan jangan menambahkannya ke UI/API tanpa permintaan eksplisit. Jika fitur tersebut diminta, desain endpoint server-side terlebih dahulu, misalnya endpoint terautentikasi yang menerima `schema` tervalidasi dan memanggil `GenerateCRUDPrompt`; jangan menerima SQL mentah untuk proses generator.
+
+Prompt hasil metadata harus dianggap sebagai bantuan desain, bukan sumber kebenaran business rule. AI tetap harus meminta atau menyatakan asumsi untuk aturan status, authorization, transaksi, archive, pagination, dan validasi yang tidak tersimpan di schema.
+
 ## Aturan read-only dan keamanan
 
 1. Jangan menambahkan endpoint mutasi seperti create, update, delete, migration, atau arbitrary write SQL.
-2. Pertahankan penggunaan `neon.New`, `ListSchemas`, `ListTables`, dan `QueryReadOnly`.
+2. Pertahankan penggunaan `neon.New`, `ListSchemas`, `ListTables`, `QueryReadOnly`, dan `GenerateCRUDPrompt` bila fitur terkait prompt dikembangkan.
 3. Jangan menaruh connection string, password, token, atau secret di HTML, JavaScript, response API, atau log.
 4. Jangan commit `.env`; hanya commit `.env.example` dengan placeholder.
 5. Jangan menganggap UI sebagai boundary keamanan. Validasi dan read-only enforcement harus tetap dilakukan di server/package.
@@ -99,7 +113,7 @@ Endpoint `/api/tables` harus default ke schema `public` jika parameter `schema` 
 
 ## Workflow perubahan
 
-1. Baca `main.go`, `static/index.html`, `README.md`, dan package root `neon.go` sebelum mengubah behavior.
+1. Baca `main.go`, `static/index.html`, `README.md`, serta package root `neon.go` dan `prompt.go` sebelum mengubah behavior.
 2. Pertahankan `//go:embed static/index.html` atau perbarui mekanisme asset secara eksplisit jika menambah banyak asset.
 3. Gunakan context timeout untuk request database.
 4. Format dan validasi:
