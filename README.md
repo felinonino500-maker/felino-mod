@@ -14,6 +14,7 @@ Module Go untuk mengakses database Neon/PostgreSQL dalam mode **read-only**.
 - Output JSON untuk kebutuhan scripting.
 - Boilerplate web app Go di `examples/webapp`.
 - Panduan aplikasi web lengkap di `docs/web-app-guide.md`.
+- Package `discord` untuk mengirim pesan melalui Discord webhook.
 
 ## Konfigurasi `.env`
 
@@ -30,6 +31,12 @@ NEON_DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
 ```
 
 `DATABASE_URL` digunakan sebagai fallback. Jangan commit `.env` karena sudah masuk `.gitignore`.
+
+Untuk Discord webhook, gunakan variable berikut:
+
+```env
+DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/WEBHOOK_ID/WEBHOOK_TOKEN
+```
 
 ## Instalasi dependency
 
@@ -115,12 +122,15 @@ GET /api/tables?schema=public
 GET /api/query?sql=select%20current_database()
 ```
 
+Panduan package Discord tersedia di [`docs/discord-webhook.md`](./docs/discord-webhook.md).
+
 ## Struktur
 
 ```text
 .
 ├── cmd/neoninspect/main.go  # CLI
 ├── examples/webapp/         # boilerplate web app Go + HTML
+├── discord/                 # package pengirim Discord webhook
 ├── neon.go                  # package reusable neon
 ├── prompt.go                # generator prompt AI CRUD dari metadata schema
 ├── ddl.sql                  # penjelasan: tidak ada perubahan schema

@@ -26,6 +26,7 @@ https://github.com/felinonino500-maker/felino-mod
 ```text
 neon.go                    # package neon; client dan operasi metadata/SQL
 prompt.go                  # generator prompt AI CRUD dari metadata schema
+discord/discord.go         # package pengirim Discord webhook
 cmd/neoninspect/main.go    # CLI untuk inspeksi database
 examples/webapp/main.go    # contoh web app Go dengan API HTTP
 examples/webapp/static/    # UI HTML sederhana untuk explorer dan SQL
@@ -44,6 +45,7 @@ README.md                  # dokumentasi pengguna
 6. Jangan commit `.env`; gunakan `.env.example` sebagai template.
 7. Gunakan parameterized query untuk nilai dinamis. Jangan menggabungkan input schema atau SQL mentah ke query metadata tanpa validasi.
 8. Jangan mengarang schema atau nama tabel. Jika belum diketahui, gunakan operasi discovery yang tersedia.
+9. Jangan mencetak atau mengirim `DISCORD_WEBHOOK_URL` ke log, response API, prompt AI, atau repository.
 
 ## Konfigurasi environment
 
@@ -80,6 +82,16 @@ Tipe hasil:
 - `Table{Schema string, Name string, Kind string}`
 - `QueryReadOnly` mengembalikan `[]string` kolom dan `[][]any` baris.
 - `GenerateCRUDPrompt(ctx, schema)` mengembalikan `CRUDPrompt{Schema, Prompt}` berdasarkan tabel, kolom, primary key, dan semua foreign key; schema kosong memakai `public`.
+
+## API package `discord`
+
+```go
+client, err := discord.NewFromEnv()
+if err != nil { return err }
+err = client.SendMessage(ctx, "pesan")
+```
+
+Package ini membaca `DISCORD_WEBHOOK_URL`, memvalidasi HTTPS dan host Discord, membatasi pesan hingga 2.000 karakter, memakai timeout HTTP 15 detik, dan menerima status response 2xx sebagai sukses. Gunakan `discord.Message` dan `client.Send` bila memerlukan username, avatar, atau TTS.
 
 `ListSchemas` menampilkan schema non-system dari `information_schema.schemata`. `ListTables` membaca tabel/view dari `information_schema.tables`; schema kosong dinormalisasi menjadi `public`.
 
@@ -177,5 +189,6 @@ Gunakan hasil prompt sebagai input AI, tetapi tetap verifikasi metadata dan atur
 
 - `github.com/jackc/pgx/v5`: koneksi dan query PostgreSQL.
 - `github.com/joho/godotenv`: pemuatan `.env` pada CLI dan contoh project.
+- `discord` tidak menambah dependency eksternal; pengiriman webhook memakai `net/http` dan `encoding/json` dari standard library.
 
 Jika dependency gagal diunduh, jangan menghapus dependency atau mengganti driver secara diam-diam; laporkan masalah jaringan/module proxy dan ulangi verifikasi saat tersedia.
