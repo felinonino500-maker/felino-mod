@@ -13,6 +13,7 @@ Module Go untuk mengakses database Neon/PostgreSQL dalam mode **read-only**.
 - PostgreSQL read-only transaction sebagai perlindungan database.
 - Output JSON untuk kebutuhan scripting.
 - Boilerplate web app Go di `examples/webapp`.
+- Panduan aplikasi web lengkap di `docs/web-app-guide.md`.
 
 ## Konfigurasi `.env`
 
@@ -95,6 +96,8 @@ SQL hanya menerima statement `SELECT`, `WITH`, `EXPLAIN`, `SHOW`, atau `VALUES`,
 ## Boilerplate web app
 
 Contoh web app tersedia di [`examples/webapp`](./examples/webapp). Jalankan dari root repository:
+
+Panduan lengkap command, package, konfigurasi, API, dan struktur aplikasi tersedia di [`docs/web-app-guide.md`](./docs/web-app-guide.md).
 
 ```bash
 cp examples/webapp/.env.example examples/webapp/.env
