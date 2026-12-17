@@ -29,6 +29,7 @@ prompt.go                  # generator prompt AI CRUD dari metadata schema
 discord/discord.go         # package pengirim Discord webhook
 rtdb/rtdb.go               # package pembaca Firebase Realtime Database
 firestore/firestore.go     # package CRUD Google Cloud Firestore
+chatbot/chatbot.go         # package chatbot OpenRouter dan Gemini
 cmd/neoninspect/main.go    # CLI untuk inspeksi database
 examples/webapp/main.go    # contoh web app Go dengan API HTTP
 examples/webapp/static/    # UI HTML sederhana untuk explorer dan SQL
@@ -50,6 +51,7 @@ README.md                  # dokumentasi pengguna
 9. Jangan mencetak atau mengirim `DISCORD_WEBHOOK_URL` ke log, response API, prompt AI, atau repository.
 10. Jangan mencetak atau mengirim `FIREBASE_AUTH_TOKEN` ke log, response API, prompt AI, atau repository.
 11. Jangan mencetak atau mengirim `FIRESTORE_ACCESS_TOKEN` atau `FIRESTORE_API_KEY` ke log, response API, prompt AI, atau repository.
+12. Jangan mencetak atau mengirim `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, atau `AI_API_KEY` ke log, response API, prompt AI, atau repository.
 
 ## Konfigurasi environment
 
@@ -123,6 +125,19 @@ err = client.Delete(ctx, "users", "user-001")
 ```
 
 Package `firestore` memakai Firestore REST API dan membaca `FIRESTORE_PROJECT_ID`, `FIRESTORE_ACCESS_TOKEN`, `FIRESTORE_DATABASE_ID`, serta `FIRESTORE_API_KEY` optional. `Create`, `Get`, `List`, `Update`, dan `Delete` adalah operasi CRUD. Gunakan access token backend dan permission minimum.
+
+## API package `chatbot`
+
+```go
+client, err := chatbot.NewFromEnv()
+if err != nil { return err }
+
+result, err := client.Chat(ctx, []chatbot.Message{
+	{Role: "user", Content: "Halo"},
+}, chatbot.Options{})
+```
+
+Package `chatbot` memilih `openrouter` atau `gemini` dari `AI_PROVIDER`, lalu menormalisasi response menjadi `Response{Provider, Model, Text}`. OpenRouter memakai Chat Completions; Gemini memakai `generateContent`. Model, system prompt, timeout, dan API key harus berasal dari konfigurasi/secret. Chat tidak streaming.
 
 `ListSchemas` menampilkan schema non-system dari `information_schema.schemata`. `ListTables` membaca tabel/view dari `information_schema.tables`; schema kosong dinormalisasi menjadi `public`.
 
@@ -223,5 +238,6 @@ Gunakan hasil prompt sebagai input AI, tetapi tetap verifikasi metadata dan atur
 - `discord` tidak menambah dependency eksternal; pengiriman webhook memakai `net/http` dan `encoding/json` dari standard library.
 - `rtdb` tidak menambah dependency eksternal; akses Firebase memakai `net/http` dan `encoding/json` dari standard library.
 - `firestore` tidak menambah dependency eksternal; akses Firestore memakai `net/http` dan `encoding/json` dari standard library.
+- `chatbot` tidak menambah dependency eksternal; akses provider memakai `net/http` dan `encoding/json` dari standard library.
 
 Jika dependency gagal diunduh, jangan menghapus dependency atau mengganti driver secara diam-diam; laporkan masalah jaringan/module proxy dan ulangi verifikasi saat tersedia.

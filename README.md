@@ -17,6 +17,7 @@ Module Go untuk akses Neon/PostgreSQL read-only serta integrasi Discord, Firebas
 - Package `discord` untuk mengirim pesan melalui Discord webhook.
 - Package `rtdb` untuk membaca dan mengirim data Firebase Realtime Database.
 - Package `firestore` untuk CRUD Google Cloud Firestore.
+- Package `chatbot` untuk OpenRouter dan Google Gemini.
 
 ## Konfigurasi `.env`
 
@@ -54,6 +55,22 @@ FIRESTORE_PROJECT_ID=my-firebase-project
 FIRESTORE_DATABASE_ID=(default)
 FIRESTORE_ACCESS_TOKEN=oauth2-access-token
 # FIRESTORE_API_KEY=optional-api-key
+```
+
+Untuk chatbot, pilih provider dan isi key yang sesuai:
+
+```env
+AI_PROVIDER=openrouter
+OPENROUTER_API_KEY=sk-or-v1-...
+OPENROUTER_MODEL=openai/gpt-4o-mini
+```
+
+atau:
+
+```env
+AI_PROVIDER=gemini
+GEMINI_API_KEY=AIza...
+GEMINI_MODEL=gemini-2.0-flash
 ```
 
 Credential bersifat rahasia. Jangan commit `.env`, token Firebase, token Firestore, atau URL Discord webhook.
@@ -110,12 +127,25 @@ document, err = client.Update(ctx, "users", "user-001", data, nil)
 err = client.Delete(ctx, "users", "user-001")
 ```
 
+### Package `chatbot`
+
+```go
+import "github.com/felinonino500-maker/felino-mod/chatbot"
+
+client, err := chatbot.NewFromEnv()
+result, err := client.Chat(ctx, []chatbot.Message{
+	{Role: "user", Content: "Halo"},
+}, chatbot.Options{})
+fmt.Println(result.Text)
+```
+
 Dokumentasi detail:
 
 - [`docs/web-app-guide.md`](./docs/web-app-guide.md)
 - [`docs/discord-webhook.md`](./docs/discord-webhook.md)
 - [`docs/firebase-rtdb.md`](./docs/firebase-rtdb.md)
 - [`docs/firestore.md`](./docs/firestore.md)
+- [`docs/chatbot.md`](./docs/chatbot.md)
 
 ## Instalasi dependency
 
@@ -223,7 +253,8 @@ Panduan package Firestore tersedia di [`docs/firestore.md`](./docs/firestore.md)
 ├── examples/webapp/         # boilerplate web app Go + HTML
 ├── discord/                 # package pengirim Discord webhook
 ├── rtdb/                    # package pembaca Firebase Realtime Database
-├── firestore/               # package CRUD Google Cloud Firestore
+├── firestore/              # package CRUD Google Cloud Firestore
+├── chatbot/                # package OpenRouter dan Gemini
 ├── neon.go                  # package reusable neon
 ├── prompt.go                # generator prompt AI CRUD dari metadata schema
 ├── ddl.sql                  # penjelasan: tidak ada perubahan schema
