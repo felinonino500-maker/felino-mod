@@ -1,6 +1,6 @@
 # Package Firebase Realtime Database
 
-Package `rtdb` membaca data Firebase Realtime Database melalui REST API. Package ini hanya menyediakan operasi GET dan tidak melakukan write, update, atau delete.
+Package `rtdb` membaca dan mengirim data ke Firebase Realtime Database melalui REST API. Package menyediakan read, set, partial update, dan push. Package ini tidak menyediakan delete.
 
 Import:
 
@@ -79,6 +79,48 @@ if err != nil {
 fmt.Println(string(raw))
 ```
 
+## Mengirim data dengan Set
+
+`Set` mengganti seluruh nilai pada path dengan payload baru. Firebase memakai HTTP `PUT`.
+
+```go
+payload := map[string]any{
+	"name":  "Tanya",
+	"active": true,
+}
+
+if err := client.Set(ctx, "users/user-001", payload); err != nil {
+	return err
+}
+```
+
+## Memperbarui sebagian data
+
+`Update` memakai HTTP `PATCH` sehingga child yang tidak dikirim tetap dipertahankan.
+
+```go
+if err := client.Update(ctx, "users/user-001", map[string]any{
+	"active": false,
+	}); err != nil {
+	return err
+}
+```
+
+## Menambahkan data dengan Push
+
+`Push` memakai HTTP `POST` dan mengembalikan key yang dibuat Firebase.
+
+```go
+key, err := client.Push(ctx, "events", map[string]any{
+	"type": "login",
+	"user": "user-001",
+})
+if err != nil {
+	return err
+}
+fmt.Println("key baru:", key)
+```
+
 Jika path tidak memiliki data, Firebase biasanya mengembalikan JSON `null`. `GetRaw` mengembalikan `null`, sedangkan `Get` mengikuti perilaku `encoding/json` saat decode ke target.
 
 ## Aturan path
@@ -96,6 +138,7 @@ Jika path tidak memiliki data, Firebase biasanya mengembalikan JSON `null`. `Get
 - Request timeout default adalah 15 detik.
 - Response dibatasi sampai 10 MiB untuk mencegah pembacaan payload tidak terbatas.
 - Response non-2xx dikembalikan sebagai error status tanpa body agar data internal tidak bocor ke log aplikasi.
+- Operasi write menggunakan `PUT`, `PATCH`, dan `POST`; semua tetap memakai token dan timeout client yang sama.
 
 ## Menambahkan ke project baru
 

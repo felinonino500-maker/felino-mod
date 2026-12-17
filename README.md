@@ -15,7 +15,7 @@ Module Go untuk mengakses database Neon/PostgreSQL dalam mode **read-only**.
 - Boilerplate web app Go di `examples/webapp`.
 - Panduan aplikasi web lengkap di `docs/web-app-guide.md`.
 - Package `discord` untuk mengirim pesan melalui Discord webhook.
-- Package `rtdb` untuk membaca data Firebase Realtime Database.
+- Package `rtdb` untuk membaca dan mengirim data Firebase Realtime Database.
 
 ## Konfigurasi `.env`
 

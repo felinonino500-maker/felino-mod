@@ -105,7 +105,7 @@ var result map[string]any
 err = client.Get(ctx, "users", &result)
 ```
 
-Package `rtdb` membaca `FIREBASE_DATABASE_URL` dan optional `FIREBASE_AUTH_TOKEN`, lalu memakai Firebase REST API `GET`. `Get` decode JSON ke target; `GetRaw` mengembalikan `json.RawMessage`. Package tidak menyediakan operasi write. Path harus relatif terhadap root dan tidak boleh mengandung query string atau segment `.`/`..`.
+Package `rtdb` membaca `FIREBASE_DATABASE_URL` dan optional `FIREBASE_AUTH_TOKEN`. `Get`/`GetRaw` memakai REST API `GET`; `Set` memakai `PUT`; `Update` memakai `PATCH`; dan `Push` memakai `POST` lalu mengembalikan key baru. Path harus relatif terhadap root dan tidak boleh mengandung query string atau segment `.`/`..`. Package tidak menyediakan delete.
 
 `ListSchemas` menampilkan schema non-system dari `information_schema.schemata`. `ListTables` membaca tabel/view dari `information_schema.tables`; schema kosong dinormalisasi menjadi `public`.
 
@@ -204,6 +204,6 @@ Gunakan hasil prompt sebagai input AI, tetapi tetap verifikasi metadata dan atur
 - `github.com/jackc/pgx/v5`: koneksi dan query PostgreSQL.
 - `github.com/joho/godotenv`: pemuatan `.env` pada CLI dan contoh project.
 - `discord` tidak menambah dependency eksternal; pengiriman webhook memakai `net/http` dan `encoding/json` dari standard library.
-- `rtdb` tidak menambah dependency eksternal; pembacaan Firebase memakai `net/http` dan `encoding/json` dari standard library.
+- `rtdb` tidak menambah dependency eksternal; akses Firebase memakai `net/http` dan `encoding/json` dari standard library.
 
 Jika dependency gagal diunduh, jangan menghapus dependency atau mengganti driver secara diam-diam; laporkan masalah jaringan/module proxy dan ulangi verifikasi saat tersedia.
