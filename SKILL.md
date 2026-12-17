@@ -1,0 +1,147 @@
+---
+name: felino-mod-neon
+description: Panduan AI untuk mengembangkan dan memakai module Go felino-mod sebagai client Neon/PostgreSQL read-only. Gunakan saat membuat project yang mengimpor repository ini, mengubah package neon, atau menjalankan CLI neoninspect.
+---
+
+# felino-mod: Neon read-only module
+
+## Tujuan repository
+
+`felino-mod` adalah module Go publik untuk inspeksi database Neon/PostgreSQL tanpa menulis data. Repository ini menyediakan package reusable `neon` dan CLI `neoninspect`.
+
+Module path:
+
+```text
+github.com/felinonino500-maker/felino-mod
+```
+
+Repository:
+
+```text
+https://github.com/felinonino500-maker/felino-mod
+```
+
+## Struktur utama
+
+```text
+neon.go                    # package neon; client dan operasi metadata/SQL
+cmd/neoninspect/main.go    # CLI untuk inspeksi database
+.env.example               # contoh konfigurasi, tidak berisi credential asli
+ddl.sql                    # penanda bahwa module tidak mengubah schema
+README.md                  # dokumentasi pengguna
+```
+
+## Aturan keamanan dan batasan
+
+1. Pertahankan semua operasi database sebagai read-only.
+2. Jangan menambahkan `INSERT`, `UPDATE`, `DELETE`, `ALTER`, `DROP`, `CREATE`, `TRUNCATE`, atau operasi mutasi lain ke package ini tanpa permintaan eksplisit dan perubahan desain yang jelas.
+3. `neon.New` mengaktifkan `default_transaction_read_only=on`; `QueryReadOnly` juga memakai transaksi `pgx.ReadOnly`.
+4. `QueryReadOnly` hanya menerima statement yang dimulai dengan `SELECT`, `WITH`, `EXPLAIN`, `SHOW`, atau `VALUES`, dan menolak tanda titik koma untuk mencegah multi-statement.
+5. Jangan mencetak connection string, password, token, atau nilai rahasia ke log/output.
+6. Jangan commit `.env`; gunakan `.env.example` sebagai template.
+7. Gunakan parameterized query untuk nilai dinamis. Jangan menggabungkan input schema atau SQL mentah ke query metadata tanpa validasi.
+8. Jangan mengarang schema atau nama tabel. Jika belum diketahui, gunakan operasi discovery yang tersedia.
+
+## Konfigurasi environment
+
+CLI memuat `.env` dari working directory. Urutan connection string:
+
+```text
+NEON_DATABASE_URL  # prioritas pertama
+DATABASE_URL       # fallback
+```
+
+Contoh:
+
+```env
+NEON_DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
+```
+
+Library `neon.New` menerima URL secara eksplisit; project pemakai bertanggung jawab memuat `.env`, misalnya dengan `github.com/joho/godotenv`.
+
+## API package `neon`
+
+```go
+client, err := neon.New(ctx, databaseURL)
+defer client.Close()
+
+schemas, err := client.ListSchemas(ctx)
+tables, err := client.ListTables(ctx, "public")
+columns, rows, err := client.QueryReadOnly(ctx, "select current_database()")
+```
+
+Tipe hasil:
+
+- `Schema{Name string}`
+- `Table{Schema string, Name string, Kind string}`
+- `QueryReadOnly` mengembalikan `[]string` kolom dan `[][]any` baris.
+
+`ListSchemas` menampilkan schema non-system dari `information_schema.schemata`. `ListTables` membaca tabel/view dari `information_schema.tables`; schema kosong dinormalisasi menjadi `public`.
+
+## Cara memakai dari project baru
+
+```bash
+go mod init github.com/username/project-baru
+go get github.com/felinonino500-maker/felino-mod@master
+go get github.com/joho/godotenv
+go mod tidy
+```
+
+Import package:
+
+```go
+import neon "github.com/felinonino500-maker/felino-mod"
+```
+
+Gunakan context dengan timeout dan selalu panggil `client.Close()`.
+
+## Cara memakai CLI repository
+
+```bash
+cp .env.example .env
+go mod tidy
+
+go run ./cmd/neoninspect schemas
+go run ./cmd/neoninspect tables
+go run ./cmd/neoninspect tables --schema app
+go run ./cmd/neoninspect query --sql "select current_database()"
+```
+
+Output JSON:
+
+```bash
+go run ./cmd/neoninspect --json schemas
+go run ./cmd/neoninspect --json tables --schema public
+go run ./cmd/neoninspect --json query --sql "select count(*) from public.users"
+```
+
+Custom environment file:
+
+```bash
+go run ./cmd/neoninspect --env ./config/.env tables
+```
+
+## Workflow perubahan kode
+
+1. Baca `README.md`, `neon.go`, dan CLI terkait sebelum mengubah perilaku.
+2. Pertahankan package root sebagai `package neon`; CLI tetap berada di `cmd/neoninspect`.
+3. Jika mengubah query metadata, pertahankan parameterized query dan filter system schema.
+4. Jalankan format dan static checks:
+
+```bash
+gofmt -w .
+go test ./...
+go vet ./...
+git diff --check
+```
+
+5. Perbarui README bila command atau environment berubah.
+6. Perbarui `ddl.sql` bila desain schema berubah; default module ini tidak memiliki migration dan tidak menulis schema.
+7. Commit perubahan dengan pesan Conventional Commit dan push ke branch `master`.
+
+## Dependency utama
+
+- `github.com/jackc/pgx/v5`: koneksi dan query PostgreSQL.
+- `github.com/joho/godotenv`: pemuatan `.env` pada CLI dan contoh project.
+
+Jika dependency gagal diunduh, jangan menghapus dependency atau mengganti driver secara diam-diam; laporkan masalah jaringan/module proxy dan ulangi verifikasi saat tersedia.
