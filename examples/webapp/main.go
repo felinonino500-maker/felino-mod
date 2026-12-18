@@ -48,6 +48,7 @@ func main() {
 	mux.HandleFunc("GET /api/health", app.health)
 	mux.HandleFunc("GET /api/schemas", app.schemas)
 	mux.HandleFunc("GET /api/tables", app.tables)
+	mux.HandleFunc("GET /api/erd", app.erd)
 	mux.HandleFunc("GET /api/query", app.query)
 
 	port := os.Getenv("PORT")
@@ -103,6 +104,18 @@ func (s *server) tables(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"data": items})
+}
+
+func (s *server) erd(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := requestContext(r)
+	defer cancel()
+	schema := r.URL.Query().Get("schema")
+	result, err := s.client.GetERD(ctx, schema)
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, result)
 }
 
 func (s *server) query(w http.ResponseWriter, r *http.Request) {

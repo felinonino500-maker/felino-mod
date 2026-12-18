@@ -260,6 +260,7 @@ Boilerplate menyediakan:
 GET /api/health
 GET /api/schemas
 GET /api/tables?schema=public
+GET /api/erd?schema=public
 GET /api/query?sql=select%20current_database()
 ```
 
@@ -268,6 +269,8 @@ File terkait:
 - [`examples/webapp/main.go`](../examples/webapp/main.go)
 - [`examples/webapp/static/index.html`](../examples/webapp/static/index.html)
 - [`examples/webapp/SKILL.md`](../examples/webapp/SKILL.md)
+
+Endpoint `/api/erd` mengembalikan tabel, kolom, primary key, dan foreign key pada schema aktif. UI menampilkan data tersebut sebagai ERD interaktif. Layout desktop memakai tiga kolom: database explorer di kiri, canvas ERD di tengah, dan SQL read-only di kanan. Node tabel dapat di-drag untuk mengatur posisi diagram; perubahan posisi hanya berada di browser dan tidak mengubah database.
 
 ## Menjalankan SQL read-only
 

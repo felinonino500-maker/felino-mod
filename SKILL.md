@@ -83,6 +83,7 @@ schemas, err := client.ListSchemas(ctx)
 tables, err := client.ListTables(ctx, "public")
 columns, rows, err := client.QueryReadOnly(ctx, "select current_database()")
 crudPrompt, err := client.GenerateCRUDPrompt(ctx, "public")
+erd, err := client.GetERD(ctx, "public")
 ```
 
 Tipe hasil:
@@ -91,6 +92,7 @@ Tipe hasil:
 - `Table{Schema string, Name string, Kind string}`
 - `QueryReadOnly` mengembalikan `[]string` kolom dan `[][]any` baris.
 - `GenerateCRUDPrompt(ctx, schema)` mengembalikan `CRUDPrompt{Schema, Prompt}` berdasarkan tabel, kolom, primary key, dan semua foreign key; schema kosong memakai `public`.
+- `GetERD(ctx, schema)` mengembalikan tabel, kolom, primary key, dan foreign key read-only untuk menggambar ERD; schema kosong memakai `public`.
 
 ## API package `discord`
 

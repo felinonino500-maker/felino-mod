@@ -93,6 +93,7 @@ ListSchemas
 ListTables
 QueryReadOnly
 GenerateCRUDPrompt
+GetERD
 ```
 
 ### Package `discord`

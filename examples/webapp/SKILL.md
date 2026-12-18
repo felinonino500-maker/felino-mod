@@ -55,6 +55,7 @@ Pertahankan kontrak berikut kecuali ada alasan kompatibilitas yang jelas:
 GET /api/health
 GET /api/schemas
 GET /api/tables?schema=public
+GET /api/erd?schema=public
 GET /api/query?sql=select%20current_database()
 ```
 
@@ -77,6 +78,8 @@ Error memakai bentuk:
 ```
 
 Endpoint `/api/tables` harus default ke schema `public` jika parameter `schema` kosong. Endpoint `/api/query` harus selalu memanggil `Client.QueryReadOnly` dan tidak boleh menjalankan SQL lewat driver secara langsung.
+
+Endpoint `/api/erd` mengembalikan metadata read-only tabel, kolom, primary key, dan foreign key pada schema aktif. UI menampilkannya dalam layout tiga kolom: explorer schema, canvas ERD, dan SQL read-only. Node tabel pada canvas harus tetap dapat dipindahkan dengan drag tanpa mengubah database.
 
 ## Generator prompt CRUD
 
