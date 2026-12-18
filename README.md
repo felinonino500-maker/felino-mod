@@ -20,6 +20,7 @@ Module Go untuk akses Neon/PostgreSQL read-only serta integrasi Discord, Firebas
 - Package `chatbot` untuk OpenRouter dan Google Gemini.
 - Boilerplate web app di `boilerplate` dengan script run, browser otomatis, dan notifikasi Discord.
 - Command `cmd/yolo` untuk detection, classification, segmentation, pose, OBB, dan tracking lokal memakai Ultralytics YOLO gratis tanpa API key.
+- Command `cmd/camera` untuk membaca barcode, QR code, OCR, dan mendeteksi wajah dari webcam atau gambar secara lokal.
 
 ## Konfigurasi `.env`
 
@@ -166,6 +167,30 @@ go mod tidy
 
 ## Menjalankan CLI
 
+### Camera: barcode, QR code, OCR, dan deteksi wajah
+
+Install dependency Python:
+
+```bash
+python3 -m pip install opencv-python pyzbar pytesseract
+```
+
+Jalankan semua scanner dari webcam pertama:
+
+```bash
+go run ./cmd/camera --mode all --source 0
+```
+
+Atau gunakan file gambar:
+
+```bash
+go run ./cmd/camera --mode qrcode --source ./foto.jpg
+go run ./cmd/camera --mode ocr --source ./dokumen.jpg
+go run ./cmd/camera --mode face --source ./orang.jpg
+```
+
+Dokumentasi lengkap tersedia di [`docs/camera.md`](./docs/camera.md). Deteksi wajah hanya mendeteksi lokasi wajah, bukan mengenali identitas.
+
 ### Analisis gambar dan video dengan YOLO
 
 Install dependency lokal terlebih dahulu:
@@ -293,6 +318,7 @@ Jika browser tidak terbuka otomatis, buka `http://localhost:8080`. Dokumentasi t
 .
 ├── cmd/neoninspect/main.go  # CLI
 ├── cmd/yolo/main.go         # deteksi objek gambar dengan YOLO lokal
+├── cmd/camera/main.go       # barcode, QR, OCR, dan deteksi wajah lokal
 ├── examples/webapp/         # boilerplate web app Go + HTML
 ├── discord/                 # package pengirim Discord webhook
 ├── rtdb/                    # package pembaca Firebase Realtime Database
