@@ -19,7 +19,7 @@ Module Go untuk akses Neon/PostgreSQL read-only serta integrasi Discord, Firebas
 - Package `firestore` untuk CRUD Google Cloud Firestore.
 - Package `chatbot` untuk OpenRouter dan Google Gemini.
 - Boilerplate web app di `boilerplate` dengan script run, browser otomatis, dan notifikasi Discord.
-- Command `cmd/yolo` untuk deteksi objek gambar lokal memakai Ultralytics YOLO gratis tanpa API key.
+- Command `cmd/yolo` untuk detection, classification, segmentation, pose, OBB, dan tracking lokal memakai Ultralytics YOLO gratis tanpa API key.
 
 ## Konfigurasi `.env`
 
@@ -165,7 +165,7 @@ go mod tidy
 
 ## Menjalankan CLI
 
-### Deteksi objek gambar dengan YOLO
+### Analisis gambar dan video dengan YOLO
 
 Install dependency lokal terlebih dahulu:
 
@@ -173,19 +173,23 @@ Install dependency lokal terlebih dahulu:
 python3 -m pip install ultralytics
 ```
 
-Jalankan deteksi objek pada gambar:
+Deteksi objek pada gambar:
 
 ```bash
-go run ./cmd/yolo --image ./foto.jpg
+go run ./cmd/yolo --task detect --source ./foto.jpg
 ```
 
-Simpan gambar dengan bounding box:
+Task lain yang tersedia:
 
 ```bash
-go run ./cmd/yolo --image ./foto.jpg --output ./out/foto-detected.jpg
+go run ./cmd/yolo --task classify --source ./foto.jpg
+go run ./cmd/yolo --task segment --source ./foto.jpg --output ./out/segment.jpg
+go run ./cmd/yolo --task pose --source ./orang.jpg --output ./out/pose.jpg
+go run ./cmd/yolo --task obb --source ./dokumen.jpg --output ./out/obb.jpg
+go run ./cmd/yolo --task track --source ./video.mp4
 ```
 
-Model default `yolo11n.pt` akan diunduh otomatis oleh Ultralytics pada pemakaian pertama. Dokumentasi lengkap tersedia di [`docs/yolo.md`](./docs/yolo.md).
+Model default untuk setiap task akan diunduh otomatis oleh Ultralytics pada pemakaian pertama. Dokumentasi lengkap tersedia di [`docs/yolo.md`](./docs/yolo.md).
 
 Melihat daftar schema:
 
