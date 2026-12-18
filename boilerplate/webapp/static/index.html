@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Felino Boilerplate</title>
+  <style>
+    :root { font-family: Inter, system-ui, sans-serif; color: #172033; background: #f4f7fb; }
+    body { margin: 0; }
+    main { max-width: 760px; margin: 0 auto; padding: 56px 20px; }
+    .card { background: white; border: 1px solid #e4e7ec; border-radius: 16px; padding: 28px; box-shadow: 0 8px 24px #10182812; }
+    .badge { display: inline-block; padding: 6px 10px; border-radius: 999px; background: #ecfdf3; color: #027a48; font-size: 13px; font-weight: 700; }
+    h1 { margin: 16px 0 8px; }
+    p { color: #667085; line-height: 1.6; }
+    code { background: #f2f4f7; padding: 3px 6px; border-radius: 5px; }
+    #health { margin-top: 20px; padding: 14px; border-radius: 10px; background: #f9fafb; font-family: ui-monospace, monospace; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card">
+      <span class="badge">Server aktif</span>
+      <h1>Felino Web Boilerplate</h1>
+      <p>Aplikasi web Go yang memakai module <code>felino-mod</code>. Saat server dijalankan, notifikasi startup dikirim melalui Discord webhook.</p>
+      <div id="health">Memeriksa health endpoint...</div>
+    </section>
+  </main>
+  <script>
+    fetch('/api/health')
+      .then(response => response.json())
+      .then(data => { document.getElementById('health').textContent = JSON.stringify(data, null, 2); })
+      .catch(error => { document.getElementById('health').textContent = 'Health check gagal: ' + error.message; });
+  </script>
+</body>
+</html>

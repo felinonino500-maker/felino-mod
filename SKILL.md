@@ -30,6 +30,8 @@ discord/discord.go         # package pengirim Discord webhook
 rtdb/rtdb.go               # package pembaca Firebase Realtime Database
 firestore/firestore.go     # package CRUD Google Cloud Firestore
 chatbot/chatbot.go         # package chatbot OpenRouter dan Gemini
+boilerplate/run.sh         # start server, health check, dan buka browser
+boilerplate/webapp/        # web app example dengan Discord startup notification
 cmd/neoninspect/main.go    # CLI untuk inspeksi database
 examples/webapp/main.go    # contoh web app Go dengan API HTTP
 examples/webapp/static/    # UI HTML sederhana untuk explorer dan SQL
@@ -52,6 +54,7 @@ README.md                  # dokumentasi pengguna
 10. Jangan mencetak atau mengirim `FIREBASE_AUTH_TOKEN` ke log, response API, prompt AI, atau repository.
 11. Jangan mencetak atau mengirim `FIRESTORE_ACCESS_TOKEN` atau `FIRESTORE_API_KEY` ke log, response API, prompt AI, atau repository.
 12. Jangan mencetak atau mengirim `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, atau `AI_API_KEY` ke log, response API, prompt AI, atau repository.
+13. Jangan mencetak `DISCORD_WEBHOOK_URL`; notifikasi startup harus best effort dan kegagalan webhook tidak boleh menghentikan server.
 
 ## Konfigurasi environment
 
@@ -206,6 +209,18 @@ go run ./examples/webapp
 ```
 
 Port default adalah `8080` dan dapat diubah dengan `PORT`. UI harus tetap dianggap sebagai contoh awal; sebelum deployment publik, tambahkan autentikasi, rate limit, pembatasan query, logging yang aman, dan pengaturan CORS sesuai kebutuhan.
+
+## Boilerplate dengan script run
+
+`boilerplate/run.sh` harus dijalankan dari repository yang dapat ditulis. Script menjalankan `go run ./boilerplate/webapp`, menunggu `/api/health`, lalu membuka browser dengan `xdg-open`, `open`, atau `start`. Server mengirim startup message memakai `discord.New` jika `DISCORD_WEBHOOK_URL` tersedia. Jika webhook kosong/gagal, server tetap berjalan.
+
+```bash
+cp boilerplate/.env.example boilerplate/.env
+chmod +x boilerplate/run.sh
+./boilerplate/run.sh
+```
+
+Jangan menjalankan clone atau script pada filesystem read-only. Jika browser tidak tersedia, tampilkan URL `http://localhost:${PORT}` agar user dapat membukanya manual.
 
 ## Workflow perubahan kode
 

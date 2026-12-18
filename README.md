@@ -18,6 +18,7 @@ Module Go untuk akses Neon/PostgreSQL read-only serta integrasi Discord, Firebas
 - Package `rtdb` untuk membaca dan mengirim data Firebase Realtime Database.
 - Package `firestore` untuk CRUD Google Cloud Firestore.
 - Package `chatbot` untuk OpenRouter dan Google Gemini.
+- Boilerplate web app di `boilerplate` dengan script run, browser otomatis, dan notifikasi Discord.
 
 ## Konfigurasi `.env`
 
@@ -245,6 +246,19 @@ Panduan package Firebase RTDB tersedia di [`docs/firebase-rtdb.md`](./docs/fireb
 
 Panduan package Firestore tersedia di [`docs/firestore.md`](./docs/firestore.md).
 
+## Boilerplate dengan Discord startup notification
+
+Folder [`boilerplate`](./boilerplate) berisi aplikasi web Go siap jalan. Script `run.sh` menjalankan server, menunggu health check, membuka browser, dan server mengirim pesan startup ke Discord melalui `DISCORD_WEBHOOK_URL`.
+
+```bash
+cp boilerplate/.env.example boilerplate/.env
+# Isi DISCORD_WEBHOOK_URL di boilerplate/.env
+chmod +x boilerplate/run.sh
+./boilerplate/run.sh
+```
+
+Jika browser tidak terbuka otomatis, buka `http://localhost:8080`. Dokumentasi tersedia di [`boilerplate/README.md`](./boilerplate/README.md).
+
 ## Struktur
 
 ```text
@@ -255,6 +269,7 @@ Panduan package Firestore tersedia di [`docs/firestore.md`](./docs/firestore.md)
 ├── rtdb/                    # package pembaca Firebase Realtime Database
 ├── firestore/              # package CRUD Google Cloud Firestore
 ├── chatbot/                # package OpenRouter dan Gemini
+├── boilerplate/             # web app + script run + Discord startup message
 ├── neon.go                  # package reusable neon
 ├── prompt.go                # generator prompt AI CRUD dari metadata schema
 ├── ddl.sql                  # penjelasan: tidak ada perubahan schema
