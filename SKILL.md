@@ -210,6 +210,12 @@ go run ./examples/webapp
 
 Port default adalah `8080` dan dapat diubah dengan `PORT`. UI harus tetap dianggap sebagai contoh awal; sebelum deployment publik, tambahkan autentikasi, rate limit, pembatasan query, logging yang aman, dan pengaturan CORS sesuai kebutuhan.
 
+### Standar HTML dan visual
+
+Setiap HTML baru atau HTML yang diubah di repository ini wajib memiliki `title`, `meta name="description"`, `meta property="og:type"`, `og:title`, `og:description`, dan `og:url`. Tambahkan `og:image` hanya jika asset publik yang sesuai tersedia; jika tidak, jangan membuat URL gambar palsu. Metadata Twitter card boleh ditambahkan sebagai pelengkap.
+
+Gunakan style minimalis modern dengan layout responsif, whitespace yang cukup, tipografi system sans-serif, palet warna netral dengan satu warna aksen, border atau shadow yang halus, serta state hover dan focus yang jelas. Pastikan struktur semantik, kontras, dan ukuran target interaksi tetap nyaman pada perangkat mobile.
+
 ## Boilerplate dengan script run
 
 `boilerplate/run.sh` harus dijalankan dari repository yang dapat ditulis. Script menjalankan `go run ./boilerplate/webapp`, menunggu `/api/health`, lalu membuka browser dengan `xdg-open`, `open`, atau `start`. Server mengirim startup message memakai `discord.New` jika `DISCORD_WEBHOOK_URL` tersedia. Jika webhook kosong/gagal, server tetap berjalan.

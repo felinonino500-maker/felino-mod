@@ -107,6 +107,24 @@ dist/
 
 Jangan menaruh password atau connection string asli di repository.
 
+## Standar HTML, Open Graph, dan style
+
+Setiap halaman HTML yang dibuat atau diubah harus memiliki metadata dasar berikut di dalam `<head>`:
+
+```html
+<meta name="description" content="Deskripsi singkat halaman.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Judul halaman">
+<meta property="og:description" content="Deskripsi singkat halaman.">
+<meta property="og:url" content="https://example.com/halaman">
+```
+
+`og:url` harus memakai URL publik kanonis jika aplikasi sudah memiliki domain. Untuk aplikasi lokal atau boilerplate, gunakan URL development yang konsisten seperti `http://localhost:8080/` dan ganti saat deployment. Tambahkan `og:image` hanya jika tersedia asset publik yang benar-benar dapat diakses. Jangan memakai placeholder URL gambar yang tidak ada.
+
+Tambahkan `theme-color` dan Twitter card bila halaman dibagikan ke platform yang mendukungnya. Nilai `title`, description, dan Open Graph harus menggambarkan halaman yang sama. Setiap halaman juga harus memiliki satu elemen `<title>` yang spesifik.
+
+Gunakan style minimalis modern sebagai default. Layout harus responsif tanpa horizontal scroll pada layar kecil. Pilih system sans-serif, warna netral dengan satu aksen, whitespace yang cukup, dan ukuran teks yang mudah dibaca. Gunakan card, border, dan shadow secara ringan. Sediakan state hover dan focus yang terlihat, label form yang jelas, serta kontras warna yang memadai. Hindari dekorasi yang mengalahkan isi atau menambah dependency tanpa kebutuhan.
+
 ## Membuat server web minimal
 
 Buat file `main.go`:

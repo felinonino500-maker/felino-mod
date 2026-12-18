@@ -106,6 +106,9 @@ Prompt hasil metadata harus dianggap sebagai bantuan desain, bukan sumber kebena
 ## Aturan frontend
 
 - Pertahankan UI tanpa framework untuk boilerplate sederhana kecuali ada permintaan eksplisit.
+- Setiap file HTML wajib memiliki `title`, `meta description`, `meta theme-color`, `og:type`, `og:title`, `og:description`, `og:url`, dan Twitter card metadata yang sesuai halaman.
+- Gunakan style minimalis modern: layout responsif, whitespace yang cukup, tipografi sistem yang jelas, kontras accessible, border radius secukupnya, dan state hover/focus yang terlihat.
+- Jangan menambahkan style dekoratif yang mengorbankan keterbacaan, performa, atau mobile layout.
 - Gunakan `textContent` atau escaping sebelum menampilkan data dari database; jangan memasukkan nilai database mentah ke `innerHTML`.
 - Pertahankan state loading, error, dan empty state.
 - Gunakan `encodeURIComponent` untuk parameter `schema` dan `sql` pada fetch.
