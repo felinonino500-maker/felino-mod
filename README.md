@@ -21,6 +21,7 @@ Module Go untuk akses Neon/PostgreSQL read-only serta integrasi Discord, Firebas
 - Boilerplate web app di `boilerplate` dengan script run, browser otomatis, dan notifikasi Discord.
 - Command `cmd/yolo` untuk detection, classification, segmentation, pose, OBB, dan tracking lokal memakai Ultralytics YOLO gratis tanpa API key.
 - Command `cmd/camera` untuk membaca barcode, QR code, OCR, dan mendeteksi wajah dari webcam atau gambar secara lokal.
+- Contoh aplikasi GoCV di `examples/camera` untuk webcam, QR code, dan deteksi wajah.
 
 ## Konfigurasi `.env`
 
@@ -273,6 +274,8 @@ SQL hanya menerima statement `SELECT`, `WITH`, `EXPLAIN`, `SHOW`, atau `VALUES`,
 
 ## Boilerplate web app
 
+Contoh aplikasi camera berbasis GoCV tersedia di [`examples/camera`](./examples/camera). Contoh tersebut memakai nested Go module karena membutuhkan OpenCV native dan CGO.
+
 Contoh web app tersedia di [`examples/webapp`](./examples/webapp). Jalankan dari root repository:
 
 Panduan lengkap command, package, konfigurasi, API, dan struktur aplikasi tersedia di [`docs/web-app-guide.md`](./docs/web-app-guide.md).
@@ -319,6 +322,7 @@ Jika browser tidak terbuka otomatis, buka `http://localhost:8080`. Dokumentasi t
 ├── cmd/neoninspect/main.go  # CLI
 ├── cmd/yolo/main.go         # deteksi objek gambar dengan YOLO lokal
 ├── cmd/camera/main.go       # barcode, QR, OCR, dan deteksi wajah lokal
+├── examples/camera/         # contoh GoCV webcam + QR + deteksi wajah
 ├── examples/webapp/         # boilerplate web app Go + HTML
 ├── discord/                 # package pengirim Discord webhook
 ├── rtdb/                    # package pembaca Firebase Realtime Database
