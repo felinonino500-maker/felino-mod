@@ -19,6 +19,7 @@ Module Go untuk akses Neon/PostgreSQL read-only serta integrasi Discord, Firebas
 - Package `firestore` untuk CRUD Google Cloud Firestore.
 - Package `chatbot` untuk OpenRouter dan Google Gemini.
 - Boilerplate web app di `boilerplate` dengan script run, browser otomatis, dan notifikasi Discord.
+- Command `cmd/yolo` untuk deteksi objek gambar lokal memakai Ultralytics YOLO gratis tanpa API key.
 
 ## Konfigurasi `.env`
 
@@ -164,6 +165,28 @@ go mod tidy
 
 ## Menjalankan CLI
 
+### Deteksi objek gambar dengan YOLO
+
+Install dependency lokal terlebih dahulu:
+
+```bash
+python3 -m pip install ultralytics
+```
+
+Jalankan deteksi objek pada gambar:
+
+```bash
+go run ./cmd/yolo --image ./foto.jpg
+```
+
+Simpan gambar dengan bounding box:
+
+```bash
+go run ./cmd/yolo --image ./foto.jpg --output ./out/foto-detected.jpg
+```
+
+Model default `yolo11n.pt` akan diunduh otomatis oleh Ultralytics pada pemakaian pertama. Dokumentasi lengkap tersedia di [`docs/yolo.md`](./docs/yolo.md).
+
 Melihat daftar schema:
 
 ```bash
@@ -264,6 +287,7 @@ Jika browser tidak terbuka otomatis, buka `http://localhost:8080`. Dokumentasi t
 ```text
 .
 ├── cmd/neoninspect/main.go  # CLI
+├── cmd/yolo/main.go         # deteksi objek gambar dengan YOLO lokal
 ├── examples/webapp/         # boilerplate web app Go + HTML
 ├── discord/                 # package pengirim Discord webhook
 ├── rtdb/                    # package pembaca Firebase Realtime Database
